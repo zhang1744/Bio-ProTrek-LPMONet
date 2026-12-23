@@ -2,11 +2,32 @@
 
 ## Primary LPMO dataset
 
-`dataset_splits.csv` is the input for all main-experiment scripts. Each row includes the sequence, accession(s), label, pair ID, cluster identifier, split and fold. `dev` uses folds 0–4; `test` uses −1. SHA-256 is calculated over the amino acid string without headers, whitespace or line breaks. Source records are credited by accession in [Additional file 1](Additional_file_1.csv) ([NCBI Protein](https://www.ncbi.nlm.nih.gov/protein/); [UniProtKB](https://www.uniprot.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+The files below contain the primary LPMO dataset and frozen split used for the main experiments (M9 held-out test set: 1 false positive, 3 false negatives, MCC 0.9929, AUROC 0.9988).
 
-`00_prepare_dataset_and_splits.py` is optional and writes a **new** split under `tmp/`; it does not reproduce or overwrite the frozen split.
+| File | Contents |
+| --- | --- |
+| [dataset_splits.csv](dataset_splits.csv) | The frozen split: sequence, accession(s), label, pair ID, group, split and fold for each record. |
+| [LPMO_balanced_7838.fasta](LPMO_balanced_7838.fasta) | The same 7,838 sequences, keyed by `seq_id`. |
+| [Additional_file_1.csv](Additional_file_1.csv) | Accessions, labels, lengths and sequence hashes. `Record_ID` corresponds to `seq_id`. |
+| [heldout_predictions.csv](heldout_predictions.csv) | Frozen M9 probabilities and labels for the 1,120 test records. Join to the split by `seq_id`. |
 
-`heldout_predictions.csv` contains frozen M9 probabilities for the 1120 test records. The decision threshold is 0.5. New training runs can differ from the frozen predictions. Structure files and feature caches are not bundled.
+### Frozen split
+
+| Subset | Sequences | LPMO (`1`) | Non-LPMO (`0`) | Distinct `group_id` values | Median length (aa) | `fold` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Development (`dev`) | 6,718 | 3,359 | 3,359 | 2,949 | 348 | 0–4 |
+| Test (`test`) | 1,120 | 560 | 560 | 490 | 375.5 | −1 |
+| Total | 7,838 | 3,919 | 3,919 | 3,439 | 352 | — |
+
+No `group_id` spans development and test sets or multiple development folds. M9 predicts an LPMO when `m9_prob >= 0.5`; AUROC is computed from the unthresholded probabilities.
+
+### Reuse and verification
+
+Use the supplied split for the main experiments. The optional [split script](../src/00_prepare_dataset_and_splits.py) writes a **new** partition under `tmp/`; it does not reproduce or overwrite the frozen split. New training runs can differ from the frozen predictions. Structure files and feature caches are not bundled.
+
+[SHA256SUMS](SHA256SUMS) lists the SHA-256 digests of the four files as stored in Git (LF line endings). With an LF checkout, run `sha256sum -c SHA256SUMS` from the `data/` directory. The per-sequence hashes in Additional file 1 instead cover only the amino acid string, excluding headers, whitespace and line breaks.
+
+Additional file 1 credits the original records by accession: [NCBI Protein](https://www.ncbi.nlm.nih.gov/protein/) and [UniProtKB](https://www.uniprot.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## External benchmarks
 
