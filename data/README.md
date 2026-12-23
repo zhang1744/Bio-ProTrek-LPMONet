@@ -11,6 +11,19 @@
 ## External benchmarks
 
 - **PreDSLpmo v2.0** — Ramesh et al. [13], [paper](https://doi.org/10.1101/2025.06.05.658061). [Index](external/predslpmo_index.csv) of 1183 unique sequences with lengths, hashes, labels, original classes and M9 probabilities. The upstream CSV is not redistributed. To recover the indexed subset, match the sequence SHA-256 hashes and class labels against the [archived source](https://github.com/raghuyennamalli/PreDSLpmo_v2/blob/cd37166921b079bc3053df7ababb7c1b98beacb4/Data/Sequence%20based/independent_set.csv), not the newer FASTA directory.
+- **LPMO_classifier v2** — Ragothaman Yennamalli, [Zenodo](https://doi.org/10.5281/zenodo.15748573), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) [53]. The [derived table](external/lpmo_classifier.csv) contains 2,184 structure records, including source filenames, sequences, sequence hashes and M9 probabilities. A sequence can occur in more than one structure. Coordinates are available from Zenodo.
+
+### LPMO_classifier v2: labels for Table 5 and Fig. 4
+
+Use `true_lpmo` for the manuscript evaluation (1 = LPMO, 0 = non-LPMO). The `label` column preserves the source file grouping (1 = `pos`, 0 = `neg`), not the LPMO identification target. The two columns refer to different tasks. Predict an LPMO when `m9_prob >= 0.5`.
+
+| Cohort | Source groups (`label` 1 / 0) | Evaluation classes (`true_lpmo` 1 / 0) |
+| --- | ---: | ---: |
+| X-ray/DALI (`xray_crys`) | 100 / 95 | 147 / 48 |
+| AlphaFold2 (`af2_ind`) | 1,472 / 517 | 1,989 / 0 |
+
+- **X-ray/DALI:** The evaluation labels come from `zenodo_xray_crys_195_verified.csv`, matched by `seq_id`, source filename and sequence hash. The 100 source positives and 47 of the 95 source negatives were evaluated as LPMOs. Filter `label == 0` and `true_lpmo == 1` within this cohort to identify those 47 records. The in-range subset uses `200 <= length <= 800` (133 structures).
+- **AlphaFold2:** The source groups reflect substrate categories (cellulolytic and chitinolytic). Both groups were treated as LPMO catalytic domains in the positive-only stress test. Report recall for this cohort, not specificity, MCC or AUROC.
 
 ## Other Bio-ProTrek-Net benchmarks
 
